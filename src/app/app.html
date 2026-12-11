@@ -1,0 +1,183 @@
+<div class="hud-marco-exterior">
+  <div class="hud-contenedor-dorado">
+
+    <!-- BARRA SUPERIOR DE NAVEGACIÓN ESTILO GOOGLE MAPS / WAZE MARTE -->
+    <div class="barra-google-maps-marte" *ngIf="datosMision">
+      <!-- 1. Buscador / Selector de Destinos -->
+      <div class="selector-destino-box">
+        <span class="icono-busqueda">🎯 Destino:</span>
+        <select (change)="cambiarDestinoMarte($any($event.target).value)" class="select-dorado">
+          <option value="META" [selected]="destinoSeleccionadoId === 'META'">META: Formaciones Boxwork (-3204m)</option>
+          <option value="S5" [selected]="destinoSeleccionadoId === 'S5'">Refugio Boreal Seguro S5 (-3204m)</option>
+          <option value="C4" [selected]="destinoSeleccionadoId === 'C4'">Mirador Inter-Cráteres C4 (-3221m)</option>
+          <option value="N0" [selected]="destinoSeleccionadoId === 'N0'">Retorno a Base Hábitat N0 (-3242m)</option>
+        </select>
+      </div>
+
+      <!-- 2. Globos Interactivos de Rutas Alternativas (Estilo Google Maps) -->
+      <div class="globos-rutas-gmaps">
+        <button (click)="seleccionarModoRuta('RUTA_A_CENTRAL')"
+                class="globo-ruta"
+                [class.globo-activo]="!escapeActivo"
+                [class.globo-peligro]="intensidadTormenta >= 26">
+          🛣️ <strong>Ruta A (Valle Hto):</strong> {{ datosMision.comparativa_rutas.eta_central }}
+          <span class="badge-riesgo">{{ intensidadTormenta >= 26 ? '⚠️ Riesgo RAD' : '⚡ Más Rápida' }}</span>
+        </button>
+
+        <button (click)="seleccionarModoRuta('RUTA_B_NORTE')"
+                class="globo-ruta"
+                [class.globo-activo]="escapeActivo">
+          🛡️ <strong>Ruta B (Norte lHv):</strong> {{ datosMision.comparativa_rutas.eta_norte }}
+          <span class="badge-seguro">90% Blindaje</span>
+        </button>
+      </div>
+
+      <!-- 3. Botones Rápidos de Incidencias Waze + Asistente de Voz -->
+      <div class="acciones-waze-voz">
+        <button (click)="reportarIncidenciaWazeEnRuta('REMOLINO_POLVO')" class="btn-waze" title="Coloca un remolino en el camino y recalcula">
+          🌪️ +Waze Polvo
+        </button>
+        <button (click)="reportarIncidenciaWazeEnRuta('DERRUMBE_ROCA')" class="btn-waze" title="Reporta roca bloqueando el paso">
+          🪨 +Derrumbe
+        </button>
+        <button (click)="limpiarAlertasWaze()" *ngIf="pinesWazeActivos.length > 0" class="btn-waze-limpiar">
+          ✖ Limpiar ({{ pinesWazeActivos.length }})
+        </button>
+        <button (click)="alternarAsistenteVoz()" class="btn-voz" [class.voz-activa]="vozActiva">
+          {{ vozActiva ? '🔊 Voz Casco: ON' : '🔇 Voz: OFF' }}
+        </button>
+      </div>
+    </div>
+
+    <!-- FILA SUPERIOR: VISOR DE SUPERFICIE (IZQUIERDA) + MAPA MOLA INTERACTIVO (DERECHA) -->
+    <div class="hud-fila-superior">
+
+      <!-- PANEL IZQUIERDO: CAMINATA EN SUPERFICIE / 1RA PERSONA -->
+      <div class="panel-dorado panel-mapa-mini">
+        <div class="etiqueta-superior-izq">
+          <span class="icono-pin">📍</span>
+          <span>{{ vistaPrimeraPersona ? 'Visor Casco 1ra Persona' : 'Mapa Mini - Superficie' }}</span>
+        </div>
+
+        <div class="brujula-norte" [style.transform]="'rotate(' + (-angulosCasco.rumboGrados) + 'deg)'">
+          <span class="letra-n">N</span>
+          <div class="flecha-norte"></div>
+        </div>
+
+        <div id="canvas-mapa-mini" class="lienzo-visor"></div>
+
+        <div class="controles-mini-flotantes">
+          <button (click)="avanzarPasoManual()" class="btn-dorado">⏭️ Avanzar Nodo</button>
+          <button (click)="caminataActiva = !caminataActiva" class="btn-dorado" [class.activo]="caminataActiva">
+            {{ caminataActiva ? '⏸️ Pausar' : '▶️ Caminar' }}
+          </button>
+          <button (click)="vistaPrimeraPersona = !vistaPrimeraPersona" class="btn-dorado" [class.activo]="vistaPrimeraPersona">
+            {{ vistaPrimeraPersona ? '🛰️ Ver Astronauta 3D' : '👁️ 1ra Persona' }}
+          </button>
+          <button (click)="dispararNodoEscapeClima()" class="btn-dorado btn-alerta">
+            🚨 Crear Salida Escape ({{ datosMision?.total_nodos_urgencia || 0 }})
+          </button>
+        </div>
+      </div>
+
+      <!-- PANEL DERECHO: MAPA MOLA DE CRÁTERES, RUTAS ALTERNATIVAS Y PINES WAZE (CLIC PARA PONER PIN) -->
+      <div class="panel-dorado panel-vision-3d">
+        <div class="etiqueta-superior-der">
+          <span class="icono-montana">🌐</span>
+          <span>Mapa MOLA Marte (Clic en suelo = Pin Waze)</span>
+        </div>
+
+        <div id="canvas-vision-3d" class="lienzo-visor"></div>
+
+        <div class="barra-clima-derecha">
+          <label>☀️ Clima / RAD: <strong>{{ intensidadTormenta }}</strong></label>
+          <input type="range" min="10" max="90" step="2" [value]="intensidadTormenta"
+                 (input)="cambiarTormenta($any($event.target).value)" />
+          <button (click)="reiniciarRecorrido()" class="btn-dorado-mini">
+            🔄 Reiniciar
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- FILA INFERIOR: INSTRUCCIONES TÁCTICAS (IZQUIERDA) | DATOS + PERFIL DE ELEVACIÓN MOLA (DERECHA) -->
+    <div class="hud-fila-inferior panel-dorado" *ngIf="datosMision">
+
+      <!-- COLUMNA IZQUIERDA: INSTRUCCIONES EN VIVO AL ASTRONAUTA -->
+      <div class="columna-instrucciones">
+        <div class="titulo-seccion-dorada">
+          <span class="icono-dorado">📖</span>
+          <h3>Instrucciones ({{ nodoActualId }} ➔ {{ datosMision.siguiente_waypoint }})</h3>
+        </div>
+        <ol class="lista-instrucciones">
+          <li>1. <strong>Rumbo a [{{ datosMision.siguiente_waypoint }}]:</strong> {{ datosMision.instrucciones_eva.paso_rumbo }}</li>
+          <li>2. <strong>Geología USGS ({{ datosMision.codigo_usgs }}):</strong> {{ datosMision.instrucciones_eva.paso_terreno }}</li>
+          <li>3. <strong>Acción Climática / Waze:</strong> {{ datosMision.instrucciones_eva.paso_clima }}</li>
+        </ol>
+        <div class="estado-tactico-java">
+          <span>MEDA: <strong>{{ datosMision.clima_meda.temp_c }}°C | Viento {{ datosMision.clima_meda.viento_kmh }} km/h | {{ datosMision.clima_meda.presion_hpa }} hPa</strong></span>
+          <span class="alerta-clima-texto">{{ datosMision.alerta_radiacion.mensaje_hud }}</span>
+        </div>
+      </div>
+
+      <div class="divisor-vertical-dorado"></div>
+
+      <!-- COLUMNA DERECHA: DATOS EXACTOS DE LA RUTA + PERFIL ALTIMÉTRICO EN VIVO -->
+      <div class="columna-datos-ruta">
+        <div class="titulo-seccion-dorada">
+          <span class="icono-dorado">📊</span>
+          <h3>Datos de la Ruta y Perfil MOLA</h3>
+        </div>
+
+        <div class="fila-dato-ruta">
+          <span class="icono-blanco">⛰️</span>
+          <span>
+            Distancia: <strong>{{ datosMision.calculos_fisicos.distancia_total_m }} m</strong>
+            | 1. MOLA: <strong>{{ datosMision.altitud_actual_m }} m ({{ datosMision.pendiente_actual_grados }}°)</strong>
+          </span>
+        </div>
+
+        <div class="fila-dato-ruta">
+          <span class="icono-blanco">🧭</span>
+          <span>
+            Velocidad: <strong>{{ datosMision.calculos_fisicos.velocidad_real_m_s }} m/s</strong>
+            | 2. USGS: <strong>{{ datosMision.unidad_geologica }}</strong>
+          </span>
+        </div>
+
+        <div class="fila-dato-ruta">
+          <span class="icono-blanco">🕒</span>
+          <span>
+            ETA: <strong>{{ formatearTiempo(datosMision.alerta_radiacion.tiempo_llegada_refugio_seg) }}</strong>
+            | 3. RAD: <strong style="color: #fbbf24;">{{ datosMision.dosis_uSv_h }} µSv/h (Escudo {{ datosMision.blindaje_pct }}%)</strong>
+          </span>
+        </div>
+
+        <!-- 5. Gráfica de Perfil de Elevación MOLA en Vivo (Estilo Google Maps Caminata) -->
+        <div class="contenedor-perfil-elevacion">
+          <div class="etiqueta-perfil">
+            <span>📈 Perfil Altimétrico MOLA (-3242m ➔ -3204m)</span>
+            <span>Progreso: {{ porcentajeProgresoMapa }}%</span>
+          </div>
+          <svg viewBox="0 0 300 44" class="svg-perfil-mola">
+            <defs>
+              <linearGradient id="gradElev" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" [attr.stop-color]="escapeActivo ? '#06b6d4' : '#22c55e'" stop-opacity="0.65"/>
+                <stop offset="100%" stop-color="#0b0b0b" stop-opacity="0.1"/>
+              </linearGradient>
+            </defs>
+            <!-- Área sombreada bajo la curva de elevación -->
+            <path [attr.d]="svgPathAreaElevacion" fill="url(#gradElev)" />
+            <!-- Línea de pendiente topográfica -->
+            <path [attr.d]="svgPathLineaElevacion" fill="none" [attr.stroke]="escapeActivo ? '#38bdf8' : '#4ade80'" stroke-width="2.2" />
+            <!-- Punto móvil que indica dónde está el astronauta en la subida -->
+            <circle [attr.cx]="posCursorPerfil.x" [attr.cy]="posCursorPerfil.y" r="4.5" fill="#facc15" stroke="#ef4444" stroke-width="1.8" />
+          </svg>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>

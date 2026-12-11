@@ -1,0 +1,429 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+.hud-marco-exterior {
+  background-color: #030303;
+  min-height: 100vh;
+  width: 100vw;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 16px;
+  font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+  color: #f8fafc;
+}
+
+/* Marco Principal Sci-Fi Dorado con Esquinas Biseladas */
+.hud-contenedor-dorado {
+  width: 100%;
+  max-width: 1280px;
+  background: linear-gradient(180deg, #141109 0%, #090805 100%);
+  border: 3px solid #f59e0b;
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow: 0 0 28px rgba(245, 158, 11, 0.35), inset 0 0 18px rgba(245, 158, 11, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.hud-fila-superior {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 16px;
+  height: 430px;
+}
+
+.panel-dorado {
+  position: relative;
+  background: #0b0b0b;
+  border: 2.5px solid #fbbf24;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: inset 0 0 14px rgba(251, 191, 36, 0.22);
+}
+
+.lienzo-visor {
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+.lienzo-visor:active {
+  cursor: grabbing;
+}
+
+/* Etiquetas Superiores ("Mapa Mini" y "Visión 3D - Monte Sharp") */
+.etiqueta-superior-izq {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: rgba(18, 18, 18, 0.88);
+  border: 1.5px solid rgba(251, 191, 36, 0.6);
+  padding: 7px 18px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+  z-index: 10;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.7);
+}
+
+.etiqueta-superior-der {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  background: rgba(18, 18, 18, 0.9);
+  border: 1.5px solid rgba(251, 191, 36, 0.55);
+  padding: 7px 16px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+  z-index: 10;
+}
+
+/* Brújula Circular N idéntica a la imagen */
+.brujula-norte {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #1e1e1e 0%, #090909 100%);
+  border: 2.5px solid #e2e8f0;
+  box-shadow: 0 0 12px rgba(0, 0, 0, 0.85);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  transition: transform 0.2s ease-out;
+}
+.letra-n {
+  font-size: 12px;
+  font-weight: 900;
+  color: #ffffff;
+  margin-bottom: 2px;
+}
+.flecha-norte {
+  width: 0;
+  height: 0;
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-bottom: 20px solid #ffffff;
+}
+
+/* Controles interactivos sobre Mapa Mini y Visión 3D */
+.controles-mini-flotantes {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  display: flex;
+  gap: 8px;
+  z-index: 10;
+  flex-wrap: wrap;
+}
+.btn-dorado {
+  background: rgba(20, 16, 8, 0.92);
+  border: 1.5px solid #fbbf24;
+  color: #fde68a;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.15s;
+}
+.btn-dorado:hover, .btn-dorado.activo {
+  background: #f59e0b;
+  color: #000000;
+}
+.btn-dorado.btn-alerta {
+  border-color: #38bdf8;
+  color: #7dd3fc;
+}
+.btn-dorado.btn-alerta:hover {
+  background: #0284c7;
+  color: #ffffff;
+}
+
+.barra-clima-derecha {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  right: 12px;
+  background: rgba(15, 15, 15, 0.9);
+  border: 1px solid rgba(251, 191, 36, 0.5);
+  padding: 6px 10px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  z-index: 10;
+}
+.btn-dorado-mini {
+  background: #f59e0b;
+  color: #000;
+  border: none;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* PANEL INFERIOR: INSTRUCCIONES Y DATOS DE LA RUTA */
+.hud-fila-inferior {
+  display: grid;
+  grid-template-columns: 1.25fr 2px 1fr;
+  align-items: center;
+  padding: 18px 26px;
+  background: linear-gradient(180deg, #14120d 0%, #0c0b08 100%);
+  gap: 24px;
+}
+
+.titulo-seccion-dorada {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid rgba(245, 158, 11, 0.45);
+  padding-bottom: 6px;
+  margin-bottom: 12px;
+}
+.titulo-seccion-dorada h3 {
+  color: #fbbf24;
+  font-size: 20px;
+  font-weight: 700;
+}
+.icono-dorado {
+  font-size: 20px;
+}
+
+.lista-instrucciones {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 15.5px;
+  color: #f1f5f9;
+}
+
+.estado-tactico-java {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(251, 191, 36, 0.3);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12.5px;
+  color: #fde68a;
+}
+.alerta-clima-texto {
+  color: #38bdf8;
+  font-weight: 700;
+}
+
+.divisor-vertical-dorado {
+  width: 2px;
+  height: 100%;
+  background: linear-gradient(180deg, transparent, #f59e0b, transparent);
+}
+
+.columna-datos-ruta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.fila-dato-ruta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 17px;
+  color: #f8fafc;
+}
+.fila-dato-ruta strong {
+  color: #ffffff;
+  font-weight: 700;
+}
+.icono-blanco {
+  font-size: 17px;
+  width: 24px;
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .hud-fila-superior {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+  .panel-mapa-mini, .panel-vision-3d {
+    height: 320px;
+  }
+  .hud-fila-inferior {
+    grid-template-columns: 1fr;
+  }
+  .divisor-vertical-dorado {
+    display: none;
+  }
+}
+
+/* Barra superior tipo Google Maps / Waze integrada en el marco dorado */
+.barra-google-maps-marte {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: rgba(18, 15, 9, 0.95);
+  border: 1.5px solid rgba(251, 191, 36, 0.55);
+  border-radius: 12px;
+  padding: 8px 14px;
+}
+
+.selector-destino-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fbbf24;
+}
+
+.select-dorado {
+  background: #090909;
+  color: #f8fafc;
+  border: 1.5px solid #f59e0b;
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Globos de Rutas Alternativas (Estilo Google Maps) */
+.globos-rutas-gmaps {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.globo-ruta {
+  background: #141414;
+  border: 1.5px solid #475569;
+  color: #cbd5e1;
+  padding: 5px 11px;
+  border-radius: 20px;
+  font-size: 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: 0.2s;
+}
+.globo-ruta.globo-activo {
+  background: rgba(37, 99, 235, 0.28);
+  border-color: #60a5fa;
+  color: #ffffff;
+  box-shadow: 0 0 10px rgba(59, 130, 246, 0.45);
+}
+.globo-ruta.globo-peligro {
+  border-color: #ef4444;
+}
+.badge-riesgo {
+  background: #1e293b;
+  color: #fcd34d;
+  padding: 2px 6px;
+  border-radius: 10px;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+.badge-seguro {
+  background: rgba(16, 185, 129, 0.22);
+  color: #34d399;
+  padding: 2px 6px;
+  border-radius: 10px;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+
+/* Botones de Incidencias Waze y Voz */
+.acciones-waze-voz {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.btn-waze {
+  background: rgba(234, 88, 12, 0.2);
+  border: 1px solid #f97316;
+  color: #fed7aa;
+  padding: 5px 9px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn-waze:hover {
+  background: #ea580c;
+  color: #ffffff;
+}
+.btn-waze-limpiar {
+  background: #7f1d1d;
+  border: 1px solid #f87171;
+  color: #ffffff;
+  padding: 5px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  cursor: pointer;
+}
+.btn-voz {
+  background: #1e293b;
+  border: 1.5px solid #94a3b8;
+  color: #e2e8f0;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn-voz.voz-activa {
+  background: rgba(16, 185, 129, 0.25);
+  border-color: #10b981;
+  color: #6ee7b7;
+}
+
+/* Perfil de Elevación MOLA en Vivo */
+.contenedor-perfil-elevacion {
+  margin-top: 4px;
+  background: rgba(10, 10, 10, 0.85);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  border-radius: 8px;
+  padding: 5px 10px;
+}
+.etiqueta-perfil {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #fde68a;
+  margin-bottom: 2px;
+  font-weight: 600;
+}
+.svg-perfil-mola {
+  width: 100%;
+  height: 38px;
+  display: block;
+}
